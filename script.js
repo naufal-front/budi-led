@@ -397,14 +397,22 @@ if (consultationForm) {
     }
 
 
-    // Validasi produk
-    if (!produk) {
 
-      alert("Silakan pilih produk yang diminati.");
+    // Validasi produk
+    const produkValid = [
+      "Running Text",
+      "Videotron",
+      "Lainnya / Belum Menentukan"
+    ];
+
+    if (!produkValid.includes(produk)) {
+
+      alert("Silakan pilih produk yang tersedia.");
 
       return;
 
     }
+
 
 
     // Validasi panjang lokasi dan pesan
@@ -460,3 +468,170 @@ Terima kasih.
   });
 
 }
+
+
+/* =========================================
+   BUDI LED — PROJECT GALLERY
+========================================= */
+
+
+// =========================================
+// FILTER GALERI
+// =========================================
+
+const galleryFilters = document.querySelectorAll(".gallery-filter");
+const galleryItems = document.querySelectorAll(".project-gallery-item");
+
+galleryFilters.forEach((filter) => {
+  filter.addEventListener("click", () => {
+    const selectedCategory = filter.dataset.filter;
+
+    // Perbarui tombol filter aktif
+    galleryFilters.forEach((item) => {
+      item.classList.remove("active");
+    });
+
+    filter.classList.add("active");
+
+    // Tampilkan item sesuai kategori
+    galleryItems.forEach((item) => {
+      const itemCategory = item.dataset.category;
+
+      const matches =
+        selectedCategory === "all" ||
+        itemCategory === selectedCategory;
+
+      item.classList.toggle("hidden", !matches);
+    });
+  });
+});
+
+
+
+// =========================================
+// LIGHTBOX FOTO DAN VIDEO
+// =========================================
+
+const galleryLightbox = document.querySelector("#gallery-lightbox");
+const galleryLightboxMedia = document.querySelector("#gallery-lightbox-media");
+const galleryLightboxTitle = document.querySelector("#gallery-lightbox-title");
+const galleryClose = document.querySelector(".gallery-lightbox-close");
+
+const galleryOpenButtons = document.querySelectorAll(".project-gallery-open");
+
+// Menyimpan tombol galeri yang terakhir diklik
+let lastFocusedGalleryButton = null;
+
+
+// =========================================
+// BUKA LIGHTBOX
+// =========================================
+
+galleryOpenButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const type = button.dataset.type;
+    const source = button.dataset.src;
+    const title = button.dataset.title;
+
+    // Simpan tombol pemicu Lightbox
+    lastFocusedGalleryButton = button;
+
+    // Bersihkan media sebelumnya
+    galleryLightboxMedia.innerHTML = "";
+
+    if (type === "video") {
+      const video = document.createElement("video");
+
+      video.src = source;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+
+      galleryLightboxMedia.appendChild(video);
+
+      video.play().catch(() => {
+        // Pengunjung tetap dapat menekan tombol play.
+      });
+
+    } else {
+      const image = document.createElement("img");
+
+      image.src = source;
+      image.alt = title;
+
+      galleryLightboxMedia.appendChild(image);
+    }
+
+    galleryLightboxTitle.textContent = title;
+
+    galleryLightbox.classList.add("open");
+    galleryLightbox.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+
+    // Pindahkan fokus ke tombol close
+    galleryClose.focus();
+  });
+});
+
+
+// =========================================
+// TUTUP LIGHTBOX
+// =========================================
+
+function closeGalleryLightbox() {
+  // Kembalikan fokus sebelum Lightbox disembunyikan
+  if (lastFocusedGalleryButton) {
+    lastFocusedGalleryButton.focus();
+  }
+
+  galleryLightbox.classList.remove("open");
+  galleryLightbox.setAttribute("aria-hidden", "true");
+
+  const video = galleryLightboxMedia.querySelector("video");
+
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  galleryLightboxMedia.innerHTML = "";
+
+  document.body.style.overflow = "";
+}
+
+
+// =========================================
+// TOMBOL CLOSE
+// =========================================
+
+galleryClose.addEventListener("click", closeGalleryLightbox);
+
+
+// =========================================
+// KLIK AREA LUAR LIGHTBOX
+// =========================================
+
+galleryLightbox.addEventListener("click", (event) => {
+  if (event.target === galleryLightbox) {
+    closeGalleryLightbox();
+  }
+});
+
+
+// =========================================
+// TOMBOL ESCAPE
+// =========================================
+
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    galleryLightbox.classList.contains("open")
+  ) {
+    closeGalleryLightbox();
+  }
+});
+
+
